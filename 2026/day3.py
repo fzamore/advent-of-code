@@ -17,7 +17,7 @@ def hasSquareAlignedWithGrid(grid: ArrayGrid, x: int, y: int, size: int) -> bool
   )
 
 def hasSquareAnyRotation(grid: ArrayGrid, x1: int, y1: int, x2: int, y2: int) -> bool:
-  if x2 < x1 or y2 <= y1:
+  if x2 <= x1 or y2 < y1:
     # Ensure that we're only considering squares where (x1, y1) is the top
     # coordinate (or top-left in the case where the square is aligned with
     # the grid).
