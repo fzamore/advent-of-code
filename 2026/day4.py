@@ -63,7 +63,8 @@ def part2() -> None:
   i = 1
   while True:
     pattern = list(line[:i])
-    # Iterate over the input string in increments of the pattern length.
+    # Iterate over the input string in increments of the pattern length,
+    # and narrow down the pattern as we go.
     for start in range(0, len(line), len(pattern)):
       p = applyPattern(line, start, pattern)
       if p is None:
