@@ -76,19 +76,14 @@ def generateAllValuesDfs(instrs: Iterable[Instr], start: int, cache: set[int]) -
     if r not in cache:
       generateAllValuesDfs(instrs, r, cache)
 
-def generateAllValuesBfs(instrs: Iterable[Instr], start: int) -> Iterable[int]:
-  cache = set()
+def generateAllValuesBfs(instrs: Iterable[Instr], start: int) -> int:
   def getAdj(v: int) -> Iterable[int]:
     return (eval(instr, v) for instr in instrs)
 
-  def visit(v: int, _: int) -> bool:
-    cache.add(v)
-    return True
-
   # This works because the underlying BFS implementation will not visit
   # the same node twice.
-  bfs(start, getAdj, visitNode=visit)
-  return cache
+  r = bfs(start, getAdj)
+  return sum(r.keys())
 
 def part1() -> None:
   instrs = list(parse())
@@ -112,6 +107,6 @@ def part2() -> None:
   generateAllValuesDfs(instrs, 0, cache)
   print(sum(cache))
 
-  print(sum(generateAllValuesBfs(instrs, 0)))
+  print(generateAllValuesBfs(instrs, 0))
 
 part2()
