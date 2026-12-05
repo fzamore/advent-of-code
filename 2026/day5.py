@@ -2,9 +2,11 @@ import sys
 from enum import Enum
 from itertools import product
 from typing import Iterable
+from common.graphtraversal import bfs
 
 data = open('day5.txt').read().split()
 
+# Needed for the recursion-based DFS.
 sys.setrecursionlimit(5000)
 
 class Op(Enum):
@@ -65,16 +67,28 @@ def canProduceValue(instrs: Iterable[Instr], target: int, n: int = 3) -> bool:
 
   return False
 
-def generateAllValues(instrs: Iterable[Instr], start: int, cache: set[int]) -> None:
+def generateAllValuesDfs(instrs: Iterable[Instr], start: int, cache: set[int]) -> None:
   assert start not in cache, 'already seen value'
-  print(start)
-
   cache.add(start)
 
   for instr in instrs:
     r = eval(instr, start)
     if r not in cache:
-      generateAllValues(instrs, r, cache)
+      generateAllValuesDfs(instrs, r, cache)
+
+def generateAllValuesBfs(instrs: Iterable[Instr], start: int) -> Iterable[int]:
+  cache = set()
+  def getAdj(v: int) -> Iterable[int]:
+    return (eval(instr, v) for instr in instrs)
+
+  def visit(v: int, _: int) -> bool:
+    cache.add(v)
+    return True
+
+  # This works because the underlying BFS implementation will not visit
+  # the same node twice.
+  bfs(start, getAdj, visitNode=visit)
+  return cache
 
 def part1() -> None:
   instrs = list(parse())
@@ -92,8 +106,12 @@ def part2() -> None:
   instrs = list(parse())
   print('instrs:', len(instrs))
 
+  # Including both DFS- and BFS-based implementations.
+
   cache: set[int] = set()
-  generateAllValues(instrs, 0, cache)
+  generateAllValuesDfs(instrs, 0, cache)
   print(sum(cache))
+
+  print(sum(generateAllValuesBfs(instrs, 0)))
 
 part2()
