@@ -28,6 +28,7 @@ def parse() -> tuple[Knowns, list[Rule]]:
   return knowns, rules
 
 def solve(knowns: Knowns, rules: list[Rule], target: str) -> str:
+  # Note that we have to use Z3's "Real". Using "Int" doesn't work.
   targetx = None
   targety = None
   solver = Solver()
