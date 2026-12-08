@@ -1,3 +1,4 @@
+from collections import defaultdict
 from itertools import combinations
 from common.ints import ints
 
@@ -7,6 +8,7 @@ Coords = tuple[int, int]
 Knowns = dict[str, Coords]
 Rule = tuple[str, str, str] | tuple[str, str, str, str]
 DiffPair = tuple[str, str, tuple[int, int]]
+Equivalencies = dict[str, set[str]]
 
 def parse() -> tuple[Knowns, list[Rule]]:
   knowns = {}
@@ -28,7 +30,39 @@ def parse() -> tuple[Knowns, list[Rule]]:
       assert False, 'bad line'
   return knowns, rules
 
-def doPass(knowns: Knowns, rules: list[Rule]) -> list[str]:
+# This mess handles deliberately redundant / tricky cases in the
+# input like the following:
+#
+#   XX is between AA and BB
+#   YY is between AA and BB
+#
+# In these cases, you can trivially conclude that XX == YY.
+def buildEquivalencies(rules: list[Rule]) -> Equivalencies:
+  result = defaultdict(set)
+  for rule1, rule2 in combinations(rules, 2):
+    if len(rule1) != 3 or len(rule2) != 3:
+      continue
+
+    def add(p1, p2):
+      result[p1].add(p2)
+      result[p2].add(p1)
+
+    btw1, p11, p12 = rule1
+    btw2, p21, p22 = rule2
+    if (p21 == p11 and p22 == p12) or (p21 == p12 and p22 == p11):
+      add(btw1, btw2)
+    if btw2 == btw1 and p22 == p12:
+      add(p21, p11)
+    if btw2 == btw1 and p21 == p12:
+      add(p22, p11)
+    if btw2 == btw1 and p21 == p11:
+      add(p22, p12)
+    if btw2 == btw1 and p22 == p11:
+      add(p21, p12)
+
+  return result
+
+def doPass(knowns: Knowns, rules: list[Rule], equivalencies: Equivalencies = {}) -> list[str]:
   learned = {}
   for rule in rules:
     if len(rule) == 4:
@@ -65,41 +99,15 @@ def doPass(knowns: Knowns, rules: list[Rule]) -> list[str]:
       elif p1 not in knowns and p2 in knowns and btw in knowns:
         (p2x, p2y), (kx, ky) = knowns[p2], knowns[btw]
         learned[p1] = 2 * kx - p2x, 2 * ky - p2y
-      elif len(inKnowns) == 0:
-        continue
       elif len(inKnowns) == 1:
-        # This mess handles deliberately redundant / tricky cases in the
-        # input like the following:
-        #
-        #   XX is between AA and BB
-        #   YY is between AA and BB
-        #
-        # In these cases, you can trivially conclude that XX == YY.
-        #
-        # I should probably change this to generate these equivalencies
-        # ahead of time, since they never change.
-        for nrule in rules:
-          if len(nrule) == 4:
-            continue
-          nbtw, np1, np2 = nrule
-          if btw in knowns:
-            assert p1 not in knowns and p2 not in knowns
-            if (nbtw not in knowns and np1 == p1 and np2 == p2) or \
-              (nbtw not in knowns and np1 == p2 and np2 == p1):
-              learned[nbtw] = knowns[btw]
-          elif p1 in knowns:
-            assert btw not in knowns and p2 not in knowns
-            if np1 not in knowns and nbtw == btw and np2 == p2:
-              learned[np1] = knowns[p1]
-            if np2 not in knowns and nbtw == btw and np1 == p2:
-              learned[np2] = knowns[p1]
-          else:
-            assert p2 in knowns
-            assert btw not in knowns and p1 not in knowns
-            if np2 not in knowns and nbtw == btw and np1 == p1:
-              learned[np2] = knowns[p2]
-            if np1 not in knowns and nbtw == btw and np2 == p1:
-              learned[np1] = knowns[p2]
+        # Only one point is known. We can't derive the other two
+        # mathematically, so check our equivalencies.
+        equivalencesToCheck = [btw, p1, p2]
+        for p in equivalencesToCheck:
+          for equiv in equivalencies.get(p, set()):
+            assert equiv is not None, 'null equivalency'
+            if p in knowns and equiv not in knowns:
+              learned[equiv] = knowns[p]
 
   for p in learned:
     assert p not in knowns, 'already learned'
@@ -110,15 +118,17 @@ def doPass(knowns: Knowns, rules: list[Rule]) -> list[str]:
 # I stole this from Reddit. The input is intentionally constructed to
 # include several rulesets like the following:
 #
-#   AA is dx,dy from BB CC is dx,dy from DD XX is between AA and CC YY is
-#   between BB and DD
+#   AA is dx,dy from BB
+#   CC is dx,dy from DD
+#   XX is between AA and CC
+#   YY is between BB and DD
 #
 # Note that in these rule constructions, the two dx values are equal and
 # the two dy values are equal (or they could both be inverses of each
 # other). The four points (AA, BB, CC, DD) form a parallelogram, which
 # implies that the following rule can be added:
 #
-#  XX is dx,dy from YY
+#   XX is dx,dy from YY
 #
 # Which implies that if either XX or YY is known, the other can be derived
 # (without knowing the values of AA, BB, CC, or DD). This is crucial to
@@ -186,13 +196,17 @@ def part2() -> None:
   pairs = buildDiffPairs(rules)
   print('diff pairs:', len(pairs))
 
-  # Append all the new diffpair-based rules.
+  equivalencies = buildEquivalencies(rules)
+  print('equivalencies:', len(equivalencies))
+
+  # Append all the new diffpair-based rules as "B is dx,dy from A" rules.
   for src, dst, (dx, dy) in pairs:
     rules.append((src, str(dx), str(dy), dst))
 
   target = 'X'
   while target not in knowns:
-    learned = doPass(knowns, rules)
+    learned = doPass(knowns, rules, equivalencies)
+    assert len(learned) > 0, 'did not learn anything'
     print(learned, len(knowns), len(rules))
   x, y = knowns[target]
   print('%d,%d' % (x, y))
