@@ -90,6 +90,7 @@ class ArrayGrid:
         *,
         includeDiagonals: bool = False,
         checkGridBounds: bool = True,
+        default: Any = None,
     ) -> Iterator[tuple[int, int, Any]]:
         for ax, ay in self.getAdjacentCoords(
             x,
@@ -97,7 +98,7 @@ class ArrayGrid:
             includeDiagonals=includeDiagonals,
             checkGridBounds=checkGridBounds,
         ):
-            yield (ax, ay, self.getValue(ax, ay))
+            yield (ax, ay, self.getValue(ax, ay, default))
 
     def iterate(self, fn: Callable[[int, int, Any], None]) -> None:
         for y in range(self.getHeight()):
