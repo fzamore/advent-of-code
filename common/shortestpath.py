@@ -79,10 +79,33 @@ def dijkstraAllNodes(
     )
     return result[2]
 
+# Implementation of the A* search algorithm.
+# Params:
+#  startNode (hashable): start node. distance to this node will always be zero
+#  getAdjacentNodes (node => list of (node, distance) tuples): nodes adjacent
+#       to given node. distances cannot be negative
+#  isDestNode (node => bool): whether this node is a destination, and the
+#       algorithm can terminate
+#  getHeuristic (node -> score): admissible heuristic function that estimates
+#       the cheapest path from the given node to the goal. This function must
+#       always return an estimate that is less than or equal to the true cost
+#       from this node to a destination.
+# Return value:
+#  (node, distance) tuple for destination node and distance to that node
+def astar(
+    startNode: T,
+    getAdjacentNodes: Callable[[T], Iterable[Tuple[T, float]]],
+    isDestNode: Callable[[T], bool],
+    getHeuristic: Callable[[T], float],
+) -> Tuple[Optional[T], float]:
+    result = _dijkstraInner(startNode, getAdjacentNodes, isDestNode, getHeuristic)
+    return (result[0], result[1])
+
 def _dijkstraInner(
     startNode: T,
     getAdjacentNodes: Callable[[T], Iterable[Tuple[T, float | int]]],
     isDestNode: Callable[[T], bool],
+    getHeuristic: Optional[Callable[[T], float]] = None,
 ) -> Tuple[
         Optional[T],
         float | int,
@@ -103,7 +126,7 @@ def _dijkstraInner(
     visited = set()
 
     # initialize with the start point
-    heappush(q, (0, startNode))
+    heappush(q, (0 if getHeuristic is None else getHeuristic(startNode), startNode))
     d[startNode] = 0
 
     # The start node has no previous nodes.
@@ -139,7 +162,8 @@ def _dijkstraInner(
                 # before the existing entry. The existing entry will be
                 # subsequently ignored because it's part of the "visited" set.
                 d[adjNode] = newDist
-                heappush(q, (newDist, adjNode))
+                heuristic = 0 if getHeuristic is None else getHeuristic(adjNode)
+                heappush(q, (newDist + heuristic, adjNode))
 
                 # Replace any prior previous points in the path.
                 p[adjNode] = [node]
