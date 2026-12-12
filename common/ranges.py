@@ -4,7 +4,7 @@ from typing import Iterable, Optional
 Range = tuple[int, int]
 
 def _validateRange(r: Range) -> None:
-  assert type(r) is tuple and len(r) == 2 and r[0] <= r[1], 'bad range spec'
+  assert type(r) is tuple and len(r) == 2 and r[0] <= r[1], 'bad range spec: %s' % str(r)
 
 # Returns whether the given ranges overlap.
 def isOverlapping(r1: Range, r2: Range) -> bool:
