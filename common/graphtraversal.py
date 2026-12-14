@@ -88,7 +88,7 @@ def getConnectedComponents(
   remainingNodes = set(allNodes)
   while len(remainingNodes) > 0:
     # Choose an arbitrary start node.
-    for startNode in remainingNodes: break
+    startNode = next(iter(remainingNodes))
 
     # Run a DFS from this node.
     seenNodes: set[T] = set()
