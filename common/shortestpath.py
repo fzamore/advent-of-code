@@ -1,6 +1,6 @@
 from collections import defaultdict
 from heapq import heappush, heappop
-from typing import Any, Callable, DefaultDict, Dict, Hashable, Iterable, List, Optional, Tuple, TypeVar
+from typing import Any, Callable, Hashable, Iterable, Optional, TypeVar
 
 T = TypeVar('T', bound=Hashable)
 
@@ -15,9 +15,9 @@ T = TypeVar('T', bound=Hashable)
 #  (node, distance) tuple for destination node and distance to that node
 def dijkstra(
   startNode: T,
-  getAdjacentNodes: Callable[[T], Iterable[Tuple[T, float]]],
+  getAdjacentNodes: Callable[[T], Iterable[tuple[T, float]]],
   isDestNode: Callable[[T], bool],
-) -> Tuple[Optional[T], float]:
+) -> tuple[Optional[T], float]:
   result = _dijkstraInner(startNode, getAdjacentNodes, isDestNode)
   return (result[0], result[1])
 
@@ -34,9 +34,9 @@ def dijkstra(
 #       and all shortest paths from start to finish
 def dijkstraAllShortestPaths(
   startNode: T,
-  getAdjacentNodes: Callable[[T], Iterable[Tuple[T, float]]],
+  getAdjacentNodes: Callable[[T], Iterable[tuple[T, float]]],
   isDestNode: Callable[[T], bool],
-) -> Tuple[Optional[T], float, Iterable[list[T]]]:
+) -> tuple[Optional[T], float, Iterable[list[T]]]:
   result = _dijkstraInner(startNode, getAdjacentNodes, isDestNode)
   return (
     result[0],
@@ -44,7 +44,7 @@ def dijkstraAllShortestPaths(
     _convertPrevToPaths(result[0], startNode, [], result[3]),
   )
 
-def _convertPrevToPaths(node: Optional[T], startNode: T, curpath: list[T], p: Dict[T, list[T]]) -> Iterable[list[T]]:
+def _convertPrevToPaths(node: Optional[T], startNode: T, curpath: list[T], p: dict[T, list[T]]) -> Iterable[list[T]]:
   if node is None:
     yield []
     return
@@ -70,8 +70,8 @@ def _convertPrevToPaths(node: Optional[T], startNode: T, curpath: list[T], p: Di
 #       connected node
 def dijkstraAllNodes(
   startNode: T,
-  getAdjacentNodes: Callable[[T], Iterable[Tuple[T, float | int]]],
-) -> Dict[T, float | int]:
+  getAdjacentNodes: Callable[[T], Iterable[tuple[T, float | int]]],
+) -> dict[T, float | int]:
   result = _dijkstraInner(
     startNode,
     getAdjacentNodes,
@@ -94,32 +94,32 @@ def dijkstraAllNodes(
 #  (node, distance) tuple for destination node and distance to that node
 def astar(
   startNode: T,
-  getAdjacentNodes: Callable[[T], Iterable[Tuple[T, float]]],
+  getAdjacentNodes: Callable[[T], Iterable[tuple[T, float]]],
   isDestNode: Callable[[T], bool],
   getHeuristic: Callable[[T], float],
-) -> Tuple[Optional[T], float]:
+) -> tuple[Optional[T], float]:
   result = _dijkstraInner(startNode, getAdjacentNodes, isDestNode, getHeuristic)
   return (result[0], result[1])
 
 def _dijkstraInner(
   startNode: T,
-  getAdjacentNodes: Callable[[T], Iterable[Tuple[T, float | int]]],
+  getAdjacentNodes: Callable[[T], Iterable[tuple[T, float | int]]],
   isDestNode: Callable[[T], bool],
   getHeuristic: Optional[Callable[[T], float]] = None,
-) -> Tuple[
+) -> tuple[
   Optional[T],
   float | int,
-  Dict[T, float | int],
-  Dict[T, list[T]],
+  dict[T, float | int],
+  dict[T, list[T]],
 ]:
   # min-heap priority queue of points with distance from start as the key
   q: list[Any] = []
 
   # map from point to distance from start
-  d: DefaultDict[T, float] = defaultdict(lambda: float('inf'))
+  d: dict[T, float] = defaultdict(lambda: float('inf'))
 
   # map from point to list of previous points in the shortest path(s)
-  p: Dict[T, list[T]] = {}
+  p: dict[T, list[T]] = {}
 
   # set of visited nodes, so we don't visit nodes more than once
   # (because we can't update entries in the priority queue)
@@ -184,11 +184,11 @@ def _dijkstraInner(
 # Return value:
 #    mapping of (v1, v2) tuples to the shortest distance from v1 to v2
 def floydWarshall(
-  vertices: List[Hashable],
-  edgeWeights: Dict[Tuple[Hashable, Hashable], int],
-) -> Dict[Tuple[Hashable, Hashable], float]:
+  vertices: list[Hashable],
+  edgeWeights: dict[tuple[Hashable, Hashable], int],
+) -> dict[tuple[Hashable, Hashable], float]:
 
-  dist: Dict[Tuple[Hashable, Hashable], float] = \
+  dist: dict[tuple[Hashable, Hashable], float] = \
     defaultdict(lambda: float('inf'))
 
   c = len(vertices)
