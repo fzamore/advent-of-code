@@ -1,5 +1,5 @@
 from collections import deque
-from typing import Any, Callable, Collection, Hashable, Iterable, Optional, TypeVar
+from typing import Callable, Collection, Hashable, Iterable, Optional, TypeVar
 
 T = TypeVar('T', bound=Hashable)
 
