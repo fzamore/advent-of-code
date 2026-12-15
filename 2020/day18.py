@@ -1,4 +1,3 @@
-from common.readfile import readfile
 import math
 
 def evaluate(expr):
@@ -71,7 +70,7 @@ def parse(numstr, i):
 
 def part1():
     exprs = []
-    for line in readfile('day18.txt'):
+    for line in open('day18.txt').read().splitlines():
         expr, i = parse(line, 0)
         assert i == len(line), 'did not parse to end of line'
         exprs.append(expr)
@@ -87,7 +86,7 @@ def part1():
 
 def part2():
     exprs = []
-    for line in readfile('day18.txt'):
+    for line in open('day18.txt').read().splitlines():
         expr, i = parse(line, 0)
         assert i == len(line), 'did not parse to end of line'
         exprs.append(expr)

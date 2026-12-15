@@ -1,5 +1,3 @@
-from common.readfile import readfile
-
 def execute(instructions):
     executed = set()
     acc = 0
@@ -22,7 +20,7 @@ def execute(instructions):
 
 def part1():
     instructions = []
-    for line in readfile('day8.txt'):
+    for line in open('day8.txt').read().splitlines():
         op = line[0:3]
         arg = int(line[4:])
         instructions.append((op, arg))
@@ -32,7 +30,7 @@ def part1():
 
 def part2():
     instructions = []
-    for line in readfile('day8.txt'):
+    for line in open('day8.txt').read().splitlines():
         op = line[0:3]
         arg = int(line[4:])
         instructions.append((op, arg))

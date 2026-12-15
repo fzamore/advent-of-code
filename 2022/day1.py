@@ -1,8 +1,6 @@
-from common.readfile import readfile
-
 def part1():
   a = [0]
-  for line in readfile('day1.txt'):
+  for line in open('day1.txt').read().splitlines():
     if line == '':
       a.append(0)
     else:
@@ -12,7 +10,7 @@ def part1():
 
 def part2():
   a = [0]
-  for line in readfile('day1.txt'):
+  for line in open('day1.txt').read().splitlines():
     if line == '':
       a.append(0)
     else:

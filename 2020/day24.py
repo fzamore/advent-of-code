@@ -1,4 +1,3 @@
-from common.readfile import readfile
 from common.sparsegrid import SparseGrid, Coords
 from typing import Iterator
 
@@ -64,7 +63,7 @@ def step(grid: SparseGrid) -> SparseGrid:
 
 def part1() -> None:
   tiles = []
-  for line in readfile('day24.txt'):
+  for line in open('day24.txt').read().splitlines():
     tile = []
     i = 0
     while i < len(line):
@@ -89,7 +88,7 @@ def part1() -> None:
 
 def part2() -> None:
   tiles = []
-  for line in readfile('day24.txt'):
+  for line in open('day24.txt').read().splitlines():
     tile: list[str] = []
     i = 0
     while i < len(line):

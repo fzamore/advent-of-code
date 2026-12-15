@@ -1,4 +1,3 @@
-from common.readfile import readfile
 import re
 
 def parse(rules, ruleStr):
@@ -21,7 +20,7 @@ def part1():
   parsingRules = True
   rules = {}
   exprs = []
-  for line in readfile('day19.txt'):
+  for line in open('day19.txt').read().splitlines():
     if line == '':
       parsingRules = False
       continue
@@ -52,7 +51,7 @@ def part2():
   parsingRules = True
   rules = {}
   exprs = []
-  for line in readfile('day19.txt'):
+  for line in open('day19.txt').read().splitlines():
     if line == '':
       parsingRules = False
       continue

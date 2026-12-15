@@ -1,4 +1,3 @@
-from common.readfile import readfile
 from common.sparsegrid import SparseGrid
 import math
 
@@ -130,6 +129,7 @@ def translateCoords(coords, topEdge, polarity, gridSize):
         return (x, gridSize - y - 1)
       case 4:
         return (y, x)
+  assert False, 'bad translateCoords logic'
 
 def computeCellGrid(tileGrid, tiles):
   grid = SparseGrid(2)
@@ -215,7 +215,7 @@ def countMonsters(grid, monsterGrid, topEdge, polarity):
 def part1():
   tileEdges = {}
   tileID = None
-  lines = readfile('day20.txt')
+  lines = open('day20.txt').read().splitlines()
   i = 0
   while i < len(lines):
     line = lines[i]
@@ -250,7 +250,7 @@ def part2():
   tileEdges = {}
   tiles = {}
   tileID = None
-  lines = readfile('day20.txt')
+  lines = open('day20.txt').read().splitlines()
   i = 0
   while i < len(lines):
     line = lines[i]

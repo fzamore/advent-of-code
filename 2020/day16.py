@@ -1,4 +1,3 @@
-from common.readfile import readfile
 from collections import defaultdict
 
 def isValidForRange(ranges, value, field):
@@ -24,7 +23,7 @@ def part1():
     ranges = []
     parsingNearby = False
     i = 0
-    lines = readfile('day16.txt')
+    lines = open('day16.txt').read().splitlines()
     while i < len(lines):
         line = lines[i]
         if line == '':
@@ -62,8 +61,9 @@ def part2():
     myticket = []
     tickets = []
     parsingTickets = False
+    ticket = None
     i = 0
-    lines = readfile('day16.txt')
+    lines = open('day16.txt').read().splitlines()
     while i < len(lines):
         line = lines[i]
         if line == '':
@@ -90,14 +90,11 @@ def part2():
 
         i += 1
 
-    print(ranges)
-    print(tickets)
-    print(myticket)
-
     print('fields:', len(ranges))
 
     potential = defaultdict(set)
 
+    assert ticket is not None, 'did not find ticket'
     for field in ranges:
         for i in range(0, len(ticket)):
             isPotential = True

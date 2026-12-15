@@ -1,4 +1,3 @@
-from common.readfile import readfile
 from common.sparsegrid import SparseGrid
 
 def countAllOccupiedSeats(grid):
@@ -55,7 +54,7 @@ def iterate(grid, threshold, countOccupiedSeats):
 def part1():
     grid = SparseGrid(2)
     y = 0
-    for line in readfile('day11.txt'):
+    for line in open('day11.txt').read().splitlines():
         x = 0
         for c in line:
             if c == 'L':
@@ -83,7 +82,7 @@ def part1():
 def part2():
     grid = SparseGrid(2)
     y = 0
-    for line in readfile('day11.txt'):
+    for line in open('day11.txt').read().splitlines():
         x = 0
         for c in line:
             if c == 'L':

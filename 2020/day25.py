@@ -1,5 +1,3 @@
-from common.readfile import readfile
-
 def transform(n, s=7):
   # Python has fast modular exponentiation by default
   return pow(s, n, 20201227)
@@ -37,7 +35,7 @@ def findLoopSize(pub):
 '''
 
 def part1():
-  lines = readfile('day25.txt')
+  lines = open('day25.txt').read().splitlines()
   pub1 = int(lines[0])
   pub2 = int(lines[1])
   print('public keys', pub1, pub2)

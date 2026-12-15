@@ -1,5 +1,3 @@
-from common.readfile import readfile
-
 def turn(heading, deg):
     assert deg in [90, 180, 270, -90, -180, -270], 'bad turn instruction: %s' % deg
     cw = ['N', 'E', 'S', 'W']
@@ -25,6 +23,8 @@ def move(pos, heading, instruction):
             return (pos, turn(heading, arg))
         case 'F':
             return move(pos, heading, (heading, arg))
+        case _:
+            assert False, 'invalid op'
 
 def rotate(wpos, deg):
     assert deg in [90, 180, 270], 'bad rotate instruction: %s' % deg
@@ -56,10 +56,12 @@ def move2(pos, wpos, instruction):
             return (pos, rotate(wpos, arg))
         case 'F':
             return ((x + arg * wx, y + arg * wy), wpos)
+        case _:
+            assert False, 'invalid op'
 
 def part1():
     instructions = []
-    for line in readfile('day12.txt'):
+    for line in open('day12.txt').read().splitlines():
         instructions.append((line[0], int(line[1:])))
 
     print(instructions)
@@ -72,7 +74,7 @@ def part1():
 
 def part2():
     instructions = []
-    for line in readfile('day12.txt'):
+    for line in open('day12.txt').read().splitlines():
         instructions.append((line[0], int(line[1:])))
 
     pos = (0, 0)

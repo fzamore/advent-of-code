@@ -1,5 +1,3 @@
-from common.readfile import readfile
-
 def convertToCanonical(letter: str) -> str:
   return {
     'A': 'R',
@@ -52,7 +50,7 @@ def getC1(c2: str, outcome: str) -> str:
 
 def part1():
   total = 0
-  for line in readfile('day2.txt'):
+  for line in open('day2.txt').read().splitlines():
     two, one = line.split()
     c1, c2 = convertToCanonical(one), convertToCanonical(two)
     total += getScore(c1, c2)
@@ -60,7 +58,7 @@ def part1():
 
 def part2():
   total = 0
-  for line in readfile('day2.txt'):
+  for line in open('day2.txt').read().splitlines():
     two, res = line.split()
     c2, outcome = convertToCanonical2(two), convertToCanonical2(res)
     c1 = getC1(c2, outcome)

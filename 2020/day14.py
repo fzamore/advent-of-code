@@ -1,5 +1,3 @@
-from common.readfile import readfile
-
 def addBitToEachResult(results, bit):
     for i in range(0, len(results)):
         results[i] += bit
@@ -42,7 +40,7 @@ def decodeValue(mask, value):
 def part1():
     mask = None
     memory = {}
-    for line in readfile('day14.txt'):
+    for line in open('day14.txt').read().splitlines():
         if line[0:4] == 'mask':
             mask = line.split()[2]
             continue
@@ -58,7 +56,7 @@ def part1():
 def part2():
     mask = None
     memory = {}
-    for line in readfile('day14.txt'):
+    for line in open('day14.txt').read().splitlines():
         if line[0:4] == 'mask':
             mask = line.split()[2]
             continue

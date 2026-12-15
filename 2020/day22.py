@@ -1,4 +1,3 @@
-from common.readfile import readfile
 from collections import defaultdict
 
 def serialize(decks):
@@ -65,7 +64,7 @@ def computeScore(deck):
 def part1():
   player = None
   decks = defaultdict(list)
-  for line in readfile('day22.txt'):
+  for line in open('day22.txt').read().splitlines():
     if line == '':
       continue
     if line[0:7] == 'Player ':
@@ -91,7 +90,7 @@ def part1():
 def part2():
   player = None
   decks = defaultdict(list)
-  for line in readfile('day22.txt'):
+  for line in open('day22.txt').read().splitlines():
     if line == '':
       continue
     if line[0:7] == 'Player ':

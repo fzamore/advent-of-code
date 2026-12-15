@@ -1,4 +1,3 @@
-from common.readfile import readfile
 import math
 
 # Using Chinese Remainder Theorem: https://brilliant.org/wiki/chinese-remainder-theorem/
@@ -12,7 +11,7 @@ def solve(buses, i, x, m):
 def part1():
     time = None
     buses = []
-    for line in readfile('day13.txt'):
+    for line in open('day13.txt').read().splitlines():
         if time == None:
             time = int(line)
             continue
@@ -31,7 +30,7 @@ def part1():
 
 def part2():
     buses = []
-    for line in readfile('day13.txt'):
+    for line in open('day13.txt').read().splitlines():
         if ',' not in line:
             continue
         values = line.split(',')

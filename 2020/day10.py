@@ -1,5 +1,3 @@
-from common.readfile import readfile
-
 def countSequences(values, i, table):
     l = len(values)
     if i == l - 1:
@@ -27,7 +25,7 @@ def countSequences(values, i, table):
     return result
 
 def part1():
-    values = sorted([int(x) for x in readfile('day10.txt')])
+    values = sorted([int(x) for x in open('day10.txt').read().splitlines()])
     values = [0] + values + [values[-1] + 3]
     print(values)
 
@@ -45,7 +43,7 @@ def part1():
     print(ones, threes, ones * threes)
 
 def part2():
-    values = sorted([int(x) for x in readfile('day10.txt')])
+    values = sorted([int(x) for x in open('day10.txt').read().splitlines()])
     values = [0] + values + [values[-1] + 3]
     print(len(values))
 

@@ -1,9 +1,7 @@
-from common.readfile import readfile
-
 def part1():
   allergens = {}
   ingredientsWithDupes = []
-  for line in readfile('day21.txt'):
+  for line in open('day21.txt').read().splitlines():
     v = line.split('(contains ')
     assert len(v) == 2, 'bad line; %s' % line
     a = v[1].split(', ')
@@ -31,7 +29,7 @@ def part1():
 
 def part2():
   allergens = {}
-  for line in readfile('day21.txt'):
+  for line in open('day21.txt').read().splitlines():
     v = line.split('(contains ')
     assert len(v) == 2, 'bad line; %s' % line
     a = v[1].split(', ')

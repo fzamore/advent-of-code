@@ -1,7 +1,5 @@
-from common.readfile import readfile
-
 def isValid(preamble, index, values):
-    assert index > preamble - 1, 'bad call to isValid: %d, %d' % (preamble, i)
+    assert index > preamble - 1, 'bad call to isValid: %d, %d' % (preamble, index)
     s = set()
     for i in range(index - preamble, index):
         s.add(values[i])
@@ -25,7 +23,7 @@ def findAddendsStartingAt(index, values, target):
 
 def part1():
     values = []
-    for line in readfile('day9.txt'):
+    for line in open('day9.txt').read().splitlines():
         values.append(int(line))
 
     preamble = 25
@@ -36,7 +34,7 @@ def part1():
 
 def part2():
     values = []
-    for line in readfile('day9.txt'):
+    for line in open('day9.txt').read().splitlines():
         values.append(int(line))
 
     preamble = 25
@@ -47,11 +45,13 @@ def part2():
             print('target', target)
             break
 
+    addends = None
     for i in range(0, len(values)):
         addends = findAddendsStartingAt(i, values, target)
         if addends != None:
             break
 
+    assert addends is not None, 'did not find addends'
     print('addends', addends)
     print('max/min', max(addends), min(addends))
     print(max(addends) + min(addends))

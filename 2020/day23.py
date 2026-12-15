@@ -1,5 +1,3 @@
-from common.readfile import readfile
-
 def step(cups, curi):
   cupsLen = len(cups)
   cur = cups[curi]
@@ -47,7 +45,7 @@ def step2(cups, cur):
   return cups[cur]
 
 def part1():
-  cups = [int(x) for x in readfile('day23.txt')[0]]
+  cups = [int(x) for x in open('day23.txt').read().splitlines()[0]]
   print('initial cups', cups)
 
   n = 100
@@ -68,10 +66,10 @@ def part2():
   # a singly-linked list stored in an array indexed by cup label.
   # cups[0] is always `None`
 
-  values = [int(x) for x in readfile('day23.txt')[0]]
+  values = [int(x) for x in open('day23.txt').read().splitlines()[0]]
   maxCup = 1000000
   # add one so we can maintain 1-indexing
-  cups = [None] * (maxCup + 1)
+  cups = [-1000000] * (maxCup + 1)
   l = len(values)
   for i in range(0, l - 1):
     cups[values[i]] = values[i + 1]

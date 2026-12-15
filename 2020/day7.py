@@ -1,4 +1,3 @@
-from common.readfile import readfile
 from collections import defaultdict
 
 def parseContainedBags(bagStr):
@@ -31,7 +30,7 @@ def part1():
     rules = defaultdict(lambda: defaultdict(int))
     shinyGoldContainers = set()
     active = set()
-    for line in readfile('day7.txt'):
+    for line in open('day7.txt').read().splitlines():
         v = line.split(' bags contain ')
         container = v[0]
         bags = parseContainedBags(v[1])
@@ -59,7 +58,7 @@ def part1():
 def part2():
     rules = defaultdict(lambda: defaultdict(int))
     shinyGoldContained = defaultdict(int)
-    for line in readfile('day7.txt'):
+    for line in open('day7.txt').read().splitlines():
         v = line.split(' bags contain ')
         container = v[0]
         bags = parseContainedBags(v[1])

@@ -1,5 +1,3 @@
-from common.readfile import readfile
-
 def speak(v, seen, spoken, i):
     #print('speak', i, v)
     spoken.append(v)
@@ -9,7 +7,7 @@ def speak(v, seen, spoken, i):
         seen[v] = (seen[v][1], i)
 
 def part1():
-    values = [int(x) for x in readfile('day15.txt')[0].split(',')]
+    values = [int(x) for x in open('day15.txt').read().splitlines()[0].split(',')]
     print(values)
 
     spoken = []
