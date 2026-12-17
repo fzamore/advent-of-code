@@ -26,7 +26,7 @@ def getPossibleConnections(grid: ArrayGrid, x: int, y: int) -> tuple[set[Delta],
     elif nv == '.':
       damaged.add(delta)
     elif (-dx, -dy) in getPossibleDirections(nv):
-      # We need to check the reverse direction of the delta.
+      # We need to check the reverse direction of the adjacent tile.
       undamaged.add(delta)
 
   return undamaged, damaged
