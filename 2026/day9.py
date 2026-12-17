@@ -51,26 +51,27 @@ def getPossibleConnections(grid: ArrayGrid, x: int, y: int) -> tuple[set[Delta],
 # adjacent to the original trace, then remove it from the set of damaged
 # traces. This will leave you with one undamaged trace and one damaged
 # trace, and they can be connected.
-def filterClosedLoops(
+def removedClosedLoopsFromDamaged(
   grid: ArrayGrid,
   x: int,
   y: int,
   undamaged: set[Delta],
   damaged: set[Delta],
-) -> set[Delta]:
+) -> None:
   if not (len(undamaged) == 1 and len(damaged) == 2):
     # We can't do any filtering unless we have one undamaged and two damaged traces.
-    return damaged
+    # return damaged
+    return
 
   dx, dy = list(undamaged)[0]
   tx, ty = findNextDamagedTrace(grid, x, y, dx, dy)
 
   adelta = tx - x, ty - y
   if adelta in DELTAS:
-    assert adelta in damaged, 'did not find adjacent cell in damaged'
-    damaged -= {adelta}
-
-  return damaged
+    # This damaged trace is adjacent to our initial trace. Remove it from
+    # our list of possibilities, since adding a connection here would
+    # create a closed loop.
+    damaged.remove(adelta)
 
 def doPass(grid: ArrayGrid, *, checkClosedLoops: bool = False) -> int:
   updates = []
@@ -78,8 +79,9 @@ def doPass(grid: ArrayGrid, *, checkClosedLoops: bool = False) -> int:
     if v != '.':
       continue
     undamaged, damaged = getPossibleConnections(grid, x, y)
+    assert len(undamaged) <= 2, 'too many undamaged connections'
     if checkClosedLoops:
-      damaged = filterClosedLoops(grid, x, y, undamaged, damaged)
+      removedClosedLoopsFromDamaged(grid, x, y, undamaged, damaged)
     connections = undamaged if len(undamaged) == 2 else damaged | undamaged
     if len(connections) != 2:
       continue
