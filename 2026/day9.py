@@ -70,7 +70,7 @@ def doPass(grid: ArrayGrid, *, checkClosedLoops: bool = False) -> int:
     connections = undamaged if len(undamaged) == 2 else damaged | undamaged
     if len(connections) != 2:
       continue
-    updates.append((x, y, getTileForDeltas(list(connections))))
+    updates.append((x, y, getTileForDeltas(connections)))
 
   for x, y, update in updates:
     grid.setValue(x, y, update)
@@ -94,22 +94,22 @@ def getPrintTime(grid: ArrayGrid) -> int:
     r += times[v] * pos
   return r
 
-def getTileToDeltasMap() -> dict[str, list[Delta]]:
+def getTileToDeltasMap() -> dict[str, set[Delta]]:
   return {
-    '-': [L, R],
-    '|': [U, D],
-    'F': [R, D],
-    '7': [L, D],
-    'J': [L, U],
-    'L': [R, U],
+    '-': {L, R},
+    '|': {U, D},
+    'F': {R, D},
+    '7': {L, D},
+    'J': {L, U},
+    'L': {R, U},
   }
 
-def getPossibleDirections(v: str) -> list[Delta]:
+def getPossibleDirections(v: str) -> set[Delta]:
   return getTileToDeltasMap()[v]
 
-def getTileForDeltas(deltas: list[Delta]) -> str:
-  assert len(list(deltas)) == 2, 'can only get tile for two deltas'
-  return [k for (k, v) in getTileToDeltasMap().items() if set(v) == set(deltas)][0]
+def getTileForDeltas(deltas: set[Delta]) -> str:
+  assert len(deltas) == 2, 'can only get tile for two deltas'
+  return [k for (k, v) in getTileToDeltasMap().items() if v == deltas][0]
 
 def findNextDamagedTrace(grid: ArrayGrid, x: int, y: int, dx: int, dy: int) -> Coords:
   px, py = x, y
