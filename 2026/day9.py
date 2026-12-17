@@ -15,33 +15,19 @@ DELTAS = {U, D, L, R}
 def getPossibleConnections(grid: ArrayGrid, x: int, y: int) -> tuple[set[Delta], set[Delta]]:
   undamaged = set()
   damaged = set()
-  for dx, dy in DELTAS:
+  for delta in DELTAS:
+    dx, dy = delta
     nx, ny = x + dx, y + dy
     if not grid.areCoordsWithinBounds(nx, ny):
       continue
     nv = grid.getValue(nx, ny)
-    valid = False
-    match nv:
-      case '#':
-        continue
-      case '|':
-        valid = dx == 0
-      case '-':
-        valid = dy == 0
-      case 'F':
-        valid = dx == -1 or dy == -1
-      case '7':
-        valid = dx == 1 or dy == -1
-      case 'L':
-        valid = dx == -1 or dy == 1
-      case 'J':
-        valid = dx == 1 or dy == 1
-      case '.':
-        damaged.add((dx, dy))
-      case _:
-        assert False, 'bad grid value'
-    if valid:
-      undamaged.add((dx, dy))
+    if nv == '#':
+      continue
+    elif nv == '.':
+      damaged.add(delta)
+    elif (-dx, -dy) in getPossibleDirections(nv):
+      # We need to check the reverse direction of the delta.
+      undamaged.add(delta)
 
   return undamaged, damaged
 
@@ -85,22 +71,7 @@ def doPass(grid: ArrayGrid, *, checkClosedLoops: bool = False) -> int:
     connections = undamaged if len(undamaged) == 2 else damaged | undamaged
     if len(connections) != 2:
       continue
-    update = None
-    if connections == {L, R}:
-      update = '-'
-    elif connections == {L, U}:
-      update = 'J'
-    elif connections == {L, D}:
-      update = '7'
-    elif connections == {U, D}:
-      update = '|'
-    elif connections == {R, D}:
-      update = 'F'
-    elif connections == {U, R}:
-      update = 'L'
-    else:
-      assert False, 'bad connections'
-    updates.append((x, y, update))
+    updates.append((x, y, getTileForDeltas(connections)))
 
   for x, y, update in updates:
     grid.setValue(x, y, update)
@@ -124,15 +95,22 @@ def getPrintTime(grid: ArrayGrid) -> int:
     r += times[v] * pos
   return r
 
-def getPossibleDirections(v: str) -> Iterable[Delta]:
+def getTileToDeltasMap() -> dict[str, Iterable[Delta]]:
   return {
-    '-': (L, R),
-    '|': (U, D),
-    'F': (R, D),
-    '7': (L, D),
-    'J': (L, U),
-    'L': (R, U),
-  }[v]
+    '-': [L, R],
+    '|': [U, D],
+    'F': [R, D],
+    '7': [L, D],
+    'J': [L, U],
+    'L': [R, U],
+  }
+
+def getPossibleDirections(v: str) -> Iterable[Delta]:
+  return getTileToDeltasMap()[v]
+
+def getTileForDeltas(deltas: Iterable[Delta]) -> str:
+  assert len(list(deltas)) == 2, 'can only get tile for two deltas'
+  return [k for (k, v) in getTileToDeltasMap().items() if set(v) == set(deltas)][0]
 
 def findNextDamagedTrace(grid: ArrayGrid, x: int, y: int, dx: int, dy: int) -> Coords:
   px, py = x, y
