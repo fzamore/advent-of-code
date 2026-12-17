@@ -1,4 +1,3 @@
-from typing import Iterable
 from common.arraygrid import ArrayGrid
 
 data = open('day9.txt').read().splitlines()
@@ -71,7 +70,7 @@ def doPass(grid: ArrayGrid, *, checkClosedLoops: bool = False) -> int:
     connections = undamaged if len(undamaged) == 2 else damaged | undamaged
     if len(connections) != 2:
       continue
-    updates.append((x, y, getTileForDeltas(connections)))
+    updates.append((x, y, getTileForDeltas(list(connections))))
 
   for x, y, update in updates:
     grid.setValue(x, y, update)
@@ -95,7 +94,7 @@ def getPrintTime(grid: ArrayGrid) -> int:
     r += times[v] * pos
   return r
 
-def getTileToDeltasMap() -> dict[str, Iterable[Delta]]:
+def getTileToDeltasMap() -> dict[str, list[Delta]]:
   return {
     '-': [L, R],
     '|': [U, D],
@@ -105,10 +104,10 @@ def getTileToDeltasMap() -> dict[str, Iterable[Delta]]:
     'L': [R, U],
   }
 
-def getPossibleDirections(v: str) -> Iterable[Delta]:
+def getPossibleDirections(v: str) -> list[Delta]:
   return getTileToDeltasMap()[v]
 
-def getTileForDeltas(deltas: Iterable[Delta]) -> str:
+def getTileForDeltas(deltas: list[Delta]) -> str:
   assert len(list(deltas)) == 2, 'can only get tile for two deltas'
   return [k for (k, v) in getTileToDeltasMap().items() if set(v) == set(deltas)][0]
 
