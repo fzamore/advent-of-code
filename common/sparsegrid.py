@@ -19,18 +19,12 @@ def _nDimRange(
     for i in range(minValues[d - 1], maxValues[d - 1] + 1):
       yield coords + (i,)
 
-# Sentinel value to indicate the cell has been marked.
-_MARKED = '_MARKED'
-
 class SparseGrid:
   # Dimension of the grid.
   _dimension: int
 
   # Underlying value storage.
   _map: dict[Coords, Any]
-
-  # Underlying storage for marking cells.
-  _marked: dict[Coords, dict[str, bool]]
 
   # Arrays that store the minimum and maximum coordinate values in each dimension.
   _minCoords: list[Coord]
@@ -39,7 +33,6 @@ class SparseGrid:
   def __init__(self, dimension: int = 2) -> None:
     self._dimension = dimension
     self._map = {}
-    self._marked = {}
     self._minCoords = []
     self._maxCoords = []
 
@@ -119,32 +112,7 @@ class SparseGrid:
   def getMaxCoords(self) -> list[Coord]:
     return self._maxCoords.copy()
 
-  def addMark(self, coords: Coords, mark: Optional[str] = None) -> None:
-    self._validateCoords(coords)
-    mark = self._validateMark(mark)
-
-    if coords not in self._marked:
-      self._marked[coords] = {}
-
-    self._marked[coords][mark] = True
-
-  def clearMark(self, coords: Coords, mark: Optional[str] = None) -> None:
-    self._validateCoords(coords)
-    mark = self._validateMark(mark)
-
-    if coords in self._marked and mark in self._marked[coords]:
-      del self._marked[coords][mark]
-
-  def clearAllMarks(self) -> None:
-    self._marked = {}
-
-  def hasMark(self, coords: Coords, mark: Optional[str] = None) -> bool:
-    mark = self._validateMark(mark)
-
-    return coords in self._marked and mark in self._marked[coords]
-
   def copy(self) -> 'SparseGrid':
-    # This doesn't copy marks.
     grid = SparseGrid(self._dimension)
     for c in self.getAllCoords():
       grid.setValue(c, self.getValue(c))
@@ -248,6 +216,3 @@ class SparseGrid:
         self._minCoords[d] = v
       if v > self._maxCoords[d]:
         self._maxCoords[d] = v
-
-  def _validateMark(self, mark: Optional[str]) -> str:
-    return mark if mark is not None else _MARKED

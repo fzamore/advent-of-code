@@ -10,41 +10,40 @@ def resetCell(grid, coords):
     assert grid.getValue(coords) == 10, 'Bad cell value in reset: %d' % grid.getValue(coords)
     grid.setValue(coords, 0)
 
-def flashCell(grid, coords):
+def flashCell(grid, flashes, coords):
     assert grid.getValue(coords) == 10, 'Bad cell value in flash: (%d, %d)' %coords
 
-    if grid.hasMark(coords):
+    if coords in flashes:
         return 0
 
-    grid.addMark(coords)
+    flashes.add(coords)
 
-    flashes = 1
+    flashCount = 1
     for adjCoords in grid.getAdjacentCoordsInGrid(coords):
         v = grid.getValue(adjCoords)
         assert v != None, 'Grid missing value for coords: %s' % str(adjCoords)
         incrCell(grid, adjCoords)
         if v == 9:
-            flashes += flashCell(grid, adjCoords)
+            flashCount += flashCell(grid, flashes, adjCoords)
 
-    return flashes
+    return flashCount
 
 def step(grid):
     allCoords = list(grid.getAllCoords())
     for coords in allCoords:
         incrCell(grid, coords)
 
-    flashes = 0
+    flashCount = 0
+    flashes = set()
     for coords in allCoords:
         if grid.getValue(coords) > 9:
-            flashes += flashCell(grid, coords)
+            flashCount += flashCell(grid, flashes, coords)
 
     for coords in allCoords:
         if grid.getValue(coords) > 9:
             resetCell(grid, coords)
 
-    grid.clearAllMarks()
-
-    return flashes
+    return flashCount
 
 def isGridAllZeroes(grid):
     for coords in grid.getAllCoords():
@@ -98,6 +97,7 @@ def part2():
 
         if isGridAllZeroes(grid):
             print('all zeroes', i + 1)
+            print(i + 1)
             break
 
 part2()
