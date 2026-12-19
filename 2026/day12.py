@@ -42,7 +42,7 @@ def parse() -> list[Room]:
       r.append(parseRoom(i))
   return r
 
-def getDirCoordsMap(n: int) -> dict[Side, Coords]:
+def getSideCoordsMap(n: int) -> dict[Side, Coords]:
   return {
     Side.N: (n // 2, 0),
     Side.E: (n - 1, n // 2),
@@ -50,11 +50,11 @@ def getDirCoordsMap(n: int) -> dict[Side, Coords]:
     Side.W: (0, n // 2),
   }
 
-def getDirCoords(dir: Side, n: int) -> Coords:
-  return getDirCoordsMap(n)[dir]
+def getSideCoords(dir: Side, n: int) -> Coords:
+  return getSideCoordsMap(n)[dir]
 
-def getDirForCoords(c: Coords, n: int) -> Side:
-  return {v: k for k, v in getDirCoordsMap(n).items()}[c]
+def getSideForCoords(c: Coords, n: int) -> Side:
+  return {v: k for k, v in getSideCoordsMap(n).items()}[c]
 
 # Finds all paths through the given grid starting from the given point.
 # Returns a mapping of (side where the path exited the grid => path
@@ -68,18 +68,18 @@ def findPathsFromStart(mundaneGrid: ArrayGrid, start: Side) -> dict[Side, int]:
       if av == '.':
         yield ax, ay
 
-  sx, sy = getDirCoords(start, n)
+  sx, sy = getSideCoords(start, n)
   assert mundaneGrid.getValue(sx, sy) == '.', 'bad start point'
   r = bfs((sx, sy), getAdj)
   result = {}
   for x, y in r:
-    if (x, y) not in getDirCoordsMap(n).values():
+    if (x, y) not in getSideCoordsMap(n).values():
       # Skip non-edge coordinates.
       continue
-    endDir = getDirForCoords((x, y), n)
-    if endDir != start:
+    endSide = getSideForCoords((x, y), n)
+    if endSide != start:
       # We want to include the start node in the path length.
-      result[endDir] = r[x, y] + 1
+      result[endSide] = r[x, y] + 1
   return result
 
 # Finds all paths through the given grid (starting from each edge).
@@ -92,30 +92,21 @@ def findPathsThroughGrid(mundaneGrid: ArrayGrid) -> Paths:
     paths[start] = findPathsFromStart(mundaneGrid, start)
   return paths
 
-def getOppositeCoords(node: RecursiveNode) -> RecursiveNode:
-  (ox, oy), dir = node
-  match dir:
-    case Side.N:
-      return (ox, oy - 1), Side.S
-    case Side.S:
-      return (ox, oy + 1), Side.N
-    case Side.W:
-      return (ox - 1, oy), Side.E
-    case Side.E:
-      return (ox + 1, oy), Side.W
-  assert False, 'getOppositeCoords failed: %s' % str(node)
+def getDeltaForSide(side: Side) -> tuple[int, int]:
+  return {
+    Side.E: (1, 0),
+    Side.W: (-1, 0),
+    Side.S: (0, 1),
+    Side.N: (0, -1),
+  }[side]
 
 def getOppositeSide(side: Side) -> Side:
-  match side:
-    case Side.N:
-      return Side.S
-    case Side.S:
-      return Side.N
-    case Side.W:
-      return Side.E
-    case Side.E:
-      return Side.W
-  assert False, 'bad dir'
+  return {
+    Side.N: Side.S,
+    Side.S: Side.N,
+    Side.W: Side.E,
+    Side.E: Side.W,
+  }[side]
 
 # The meat of the puzzle. This function takes a recursive grid and
 # recursion level, and builds a mapping of how many steps it takes to
@@ -136,27 +127,17 @@ def buildRecursiveLevel(
     if not rgrid.areCoordsWithinBounds(x, y):
       return
 
-    v = rgrid.getValue(x, y)
-    for outgoingSide in prevLevelPaths[v][incomingSide]:
-      if outgoingSide == Side.E:
-        dx, dy = 1, 0
-      elif outgoingSide == Side.W:
-        dx, dy = -1, 0
-      elif outgoingSide == Side.S:
-        dx, dy = 0, 1
-      elif outgoingSide == Side.N:
-        dx, dy = 0, -1
-      else:
-        assert False, 'bad side'
-
+    paths = prevLevelPaths[rgrid.getValue(x, y)][incomingSide]
+    for outgoingSide in paths:
+      dx, dy = getDeltaForSide(outgoingSide)
       nnode = (x + dx, y + dy), getOppositeSide(outgoingSide)
-      steps = prevLevelPaths[v][incomingSide][outgoingSide]
+      steps = paths[outgoingSide]
       yield nnode, steps
 
   result: Paths = defaultdict(dict)
   size = rgrid.getWidth()
   for side in Side:
-    start = getDirCoords(side, size), side
+    start = getSideCoords(side, size), side
     r = dijkstraAllNodes(start, getAdj)
     for node in r:
       (x, y), nside = node
